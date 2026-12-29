@@ -1,0 +1,38 @@
+name: Expand OmniVoice source archive
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  expand-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract project source files
+        run: |
+          test -f OmniVoice-Project-Source-Clean.zip
+          unzip -oq OmniVoice-Project-Source-Clean.zip -d .
+          test -f frontend/package.json
+          test -f frontend/index.html
+          test -f frontend/src/App.jsx
+
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Add extracted OmniVoice frontend and backend source"
+            git push origin HEAD:main
+          else
+            echo "No source changes to commit."
+          fi
