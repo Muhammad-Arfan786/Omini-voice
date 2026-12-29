@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic[email]
+supabase
+google-genai
+bcrypt
+PyJWT
